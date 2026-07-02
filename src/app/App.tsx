@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   MapPin, Phone, Mail, ChevronRight, ArrowRight,
   Calendar, Clock, Facebook, Instagram, Youtube,
-  ArrowUpRight, Menu, X, Globe
+  Menu, X, Globe
 } from "lucide-react";
 
 // ─── Custom Aviation SVG Icons ────────────────────────────────────────────────
@@ -60,30 +60,6 @@ const PlaneIcon = ({ className = "w-8 h-8" }: { className?: string }) => (
     <line x1="10" y1="38" x2="26" y2="36" />
   </svg>
 );
-
-// ─── D-Day Counter ────────────────────────────────────────────────────────────
-
-function useDday(targetDate: string) {
-  const [dday, setDday] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  useEffect(() => {
-    const target = new Date(targetDate).getTime();
-    const tick = () => {
-      const now = Date.now();
-      const diff = target - now;
-      if (diff <= 0) { setDday({ days: 0, hours: 0, minutes: 0, seconds: 0 }); return; }
-      setDday({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((diff % (1000 * 60)) / 1000),
-      });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [targetDate]);
-  return dday;
-}
 
 // ─── Background decorations ───────────────────────────────────────────────────
 
@@ -147,60 +123,37 @@ const Badge = ({ type }: { type: "공지" | "뉴스" | "이벤트" }) => {
 
 // ─── Program Card ─────────────────────────────────────────────────────────────
 
-const ProgramCard = ({ icon, title, subtitle, desc, tag, index }: { icon: React.ReactNode; title: string; subtitle: string; desc: string; tag: string; index: number }) => (
-  <div className="group relative bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl p-7 flex flex-col gap-4 cursor-pointer transition-all duration-300 hover:shadow-[0_12px_40px_rgba(43,168,245,0.18)] hover:-translate-y-1.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+const ProgramCard = ({ icon, tag, index }: { icon: React.ReactNode; tag: string; index: number }) => (
+  <div className="group relative bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl p-7 flex flex-col gap-4 min-h-[220px] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(43,168,245,0.18)] hover:-translate-y-1.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
     <span className="absolute top-5 right-6 text-5xl font-black leading-none text-[rgba(43,168,245,0.08)] select-none transition-all duration-300 group-hover:text-[rgba(43,168,245,0.14)]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{String(index + 1).padStart(2, "0")}</span>
     <div className="w-12 h-12 rounded-xl flex items-center justify-center text-[#2BA8F5] bg-[#EAF4FD] transition-all duration-300 group-hover:bg-[#2BA8F5] group-hover:text-white">{icon}</div>
     <span className="text-[10px] font-semibold tracking-[0.2em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{tag}</span>
-    <div>
-      <h3 className="text-xl font-bold text-[#0D1B2A] leading-tight">{title}</h3>
-      <p className="text-sm text-[#6B7A8D] mt-0.5">{subtitle}</p>
-    </div>
-    <p className="text-sm text-[#6B7A8D] leading-relaxed flex-1">{desc}</p>
-    <div className="flex items-center gap-2 text-[#2BA8F5] text-sm font-medium mt-auto pt-3 border-t border-[rgba(43,168,245,0.15)] opacity-0 group-hover:opacity-100 transition-all duration-300">
-      <span>자세히 보기</span><ArrowRight className="w-3.5 h-3.5" />
-    </div>
+    <p className="text-sm text-[#6B7A8D] leading-relaxed flex-1 flex items-end">현재 준비중입니다</p>
   </div>
 );
 
 // ─── News Card ────────────────────────────────────────────────────────────────
 
-const NewsCard = ({ badge, title, date, summary }: { badge: "공지" | "뉴스"; title: string; date: string; summary: string }) => (
-  <article className="group bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl p-6 flex flex-col gap-3 cursor-pointer transition-all duration-200 hover:border-[rgba(43,168,245,0.4)] hover:shadow-[0_4px_20px_rgba(43,168,245,0.1)]" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
-    <div className="flex items-center justify-between">
-      <Badge type={badge} />
-      <span className="text-xs text-[#6B7A8D]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{date}</span>
-    </div>
-    <h3 className="text-base font-semibold text-[#0D1B2A] leading-snug group-hover:text-[#2BA8F5] transition-colors duration-200">{title}</h3>
-    <p className="text-sm text-[#6B7A8D] leading-relaxed line-clamp-2">{summary}</p>
-    <div className="flex items-center gap-1.5 text-[#2BA8F5] text-xs font-medium mt-auto pt-2">
-      <span>더보기</span><ChevronRight className="w-3.5 h-3.5" />
-    </div>
+const NewsCard = ({ badge }: { badge: "공지" | "뉴스" }) => (
+  <article className="bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl p-6 flex flex-col gap-3 min-h-[140px] justify-center transition-all duration-200 hover:border-[rgba(43,168,245,0.4)] hover:shadow-[0_4px_20px_rgba(43,168,245,0.1)]" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+    <Badge type={badge} />
+    <p className="text-sm text-[#6B7A8D] leading-relaxed">현재 준비중입니다</p>
   </article>
 );
 
 // ─── Sponsor Logo ─────────────────────────────────────────────────────────────
 
-const SponsorLogo = ({ name, abbr }: { name: string; abbr: string }) => (
-  <div className="flex flex-col items-center justify-center gap-2 px-8 py-5 border border-[rgba(13,27,42,0.08)] rounded-2xl grayscale opacity-50 hover:grayscale-0 hover:opacity-100 hover:border-[rgba(43,168,245,0.3)] transition-all duration-300 cursor-pointer">
-    <div className="text-2xl font-black tracking-wider text-[#0D1B2A]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{abbr}</div>
-    <div className="text-[10px] tracking-widest text-[#6B7A8D] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{name}</div>
+const SponsorLogo = () => (
+  <div className="flex flex-col items-center justify-center gap-2 px-8 py-5 border border-[rgba(13,27,42,0.08)] rounded-2xl grayscale opacity-50 hover:grayscale-0 hover:opacity-100 hover:border-[rgba(43,168,245,0.3)] transition-all duration-300">
+    <div className="text-xs font-medium text-[#6B7A8D] tracking-wide" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>현재 준비중입니다</div>
   </div>
 );
 
 // ─── Map Visual ───────────────────────────────────────────────────────────────
 
 const MapVisual = () => (
-  <div className="relative w-full h-72 bg-[#E8EDF3] overflow-hidden rounded-2xl border border-[rgba(13,27,42,0.09)]">
-    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=700&h=400&fit=crop&auto=format" alt="충청북도 청주시 오송 일원 지도" className="w-full h-full object-cover opacity-80" />
-    <div className="absolute inset-0 bg-gradient-to-br from-[rgba(43,168,245,0.08)] to-transparent pointer-events-none" />
-    <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "linear-gradient(rgba(43,168,245,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(43,168,245,0.1) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full">
-      <div className="w-4 h-4 bg-[#2BA8F5] rounded-full shadow-[0_0_14px_rgba(43,168,245,0.7)] ring-4 ring-[rgba(43,168,245,0.2)]" />
-    </div>
-    <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-medium text-[#0D1B2A] border border-[rgba(43,168,245,0.3)]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-      36.9984° N · 127.1089° E
-    </div>
+  <div className="relative w-full h-72 bg-[#F4F7FA] overflow-hidden rounded-2xl border border-[rgba(13,27,42,0.09)] flex items-center justify-center">
+    <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
   </div>
 );
 
@@ -250,7 +203,7 @@ const Footer = () => (
         <div className="flex flex-col gap-4">
           <h3 className="text-xs font-semibold tracking-[0.2em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>조직위원회</h3>
           <ul className="flex flex-col gap-2">
-            <li className="text-sm text-[#6B7A8D]">주최: 국토교통부 · 충청북도</li>
+            <li className="text-sm text-[#6B7A8D]">주최: 국토교통부 · 경기도</li>
             <li className="text-sm text-[#6B7A8D]">주관: 활주로축제 조직위원회</li>
             <li className="text-sm text-[#6B7A8D]">후원: 한국공항공사 · 대한항공</li>
           </ul>
@@ -336,26 +289,21 @@ const GNB = ({ active, onNav, lang, setLang }: { active: Page; onNav: (p: Page) 
 // ─── HOME PAGE ────────────────────────────────────────────────────────────────
 
 const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
-  const dday = useDday("2026-10-09T09:00:00+09:00");
-
   const programs = [
-    { icon: <BalloonIcon className="w-7 h-7" />, title: "열기구 탑승", subtitle: "Hot Air Balloon Ride", desc: "하늘에서 내려다보는 청주의 대지. 전문 파일럿과 함께하는 계류 열기구 탑승 체험으로 특별한 시선을 경험하세요.", tag: "체험 프로그램", index: 0 },
-    { icon: <HelicopterIcon className="w-7 h-7" />, title: "헬기 체험", subtitle: "Helicopter Experience", desc: "현직 조종사와 동승하는 헬리콥터 비행 체험. 활주로에서 이륙해 하늘을 가르는 짜릿한 감동을 직접 느껴보세요.", tag: "체험 프로그램", index: 1 },
-    { icon: <RunwayIcon className="w-7 h-7" />, title: "항공레저 일자리박람회", subtitle: "Aviation Career Fair", desc: "항공·드론·레저 스포츠 분야 주요 기업 및 기관이 한자리에 모이는 채용 박람회. 미래의 항공인을 위한 기회.", tag: "박람회", index: 2 },
-    { icon: <RadarIcon className="w-7 h-7" />, title: "항공레저 체험존", subtitle: "Leisure Aviation Zone", desc: "드론 레이싱, 패러글라이딩 시뮬레이터, RC 항공기 시연 등 항공레저 스포츠의 세계를 온몸으로 체험합니다.", tag: "체험 존", index: 3 },
+    { icon: <BalloonIcon className="w-7 h-7" />, tag: "체험 프로그램", index: 0 },
+    { icon: <HelicopterIcon className="w-7 h-7" />, tag: "체험 프로그램", index: 1 },
+    { icon: <RunwayIcon className="w-7 h-7" />, tag: "박람회", index: 2 },
+    { icon: <RadarIcon className="w-7 h-7" />, tag: "체험 존", index: 3 },
   ];
 
   const news = [
-    { badge: "공지" as const, title: "2026 제3회 활주로축제 사전예약 신청 안내", date: "2026.07.01", summary: "오는 10월 9일~11일 개최되는 활주로축제 사전예약이 시작되었습니다. 열기구 및 헬기 체험은 사전예약 후 선착순 입장 가능합니다." },
-    { badge: "뉴스" as const, title: "항공레저스포츠 최대 규모 — 전국 400여 팀 참가 신청 돌파", date: "2026.06.28", summary: "올해 박람회에는 역대 최다인 400여 팀이 참가 신청을 완료하였으며, 관람객 5만 명 이상을 목표로 준비 중입니다." },
-    { badge: "공지" as const, title: "축제 기간 셔틀버스 운행 안내 및 주차 제한 공지", date: "2026.06.20", summary: "행사 기간 중 청주역, 오송역에서 행사장까지 무료 셔틀버스가 운행됩니다. 승용차 주차 공간이 제한되오니 대중교통 이용을 권장합니다." },
-    { badge: "뉴스" as const, title: "국토교통부·충청북도 공동 주최 MOU 체결 완료", date: "2026.06.15", summary: "제3회 활주로축제는 국토교통부와 충청북도가 공동 주최로 MOU를 체결하여 더욱 확대된 규모로 준비되고 있습니다." },
+    { badge: "공지" as const },
+    { badge: "뉴스" as const },
+    { badge: "공지" as const },
+    { badge: "뉴스" as const },
   ];
 
-  const sponsors = [
-    { name: "Ministry of Land", abbr: "국토부" }, { name: "Chungcheongbuk-do", abbr: "충청북도" },
-    { name: "Cheongju City", abbr: "청주시" }, { name: "Korea Airports Corp.", abbr: "한국공항" }, { name: "Korean Air", abbr: "대한항공" },
-  ];
+  const sponsors = [1, 2, 3, 4, 5];
 
   return (
     <>
@@ -370,26 +318,14 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
               <div className="flex-1 max-w-[60px] border-t border-dashed border-[rgba(43,168,245,0.4)]" />
             </div>
             <div>
-              <h1 className="text-[72px] leading-[0.95] font-black text-[#0D1B2A] tracking-[-0.01em]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+              <h1 className="text-[72px] leading-[1.1] font-black text-[#0D1B2A] tracking-[-0.01em]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
                 활주로<br /><span className="text-[#2BA8F5]">축제</span>
               </h1>
-              <p className="mt-4 text-2xl font-semibold text-[#0D1B2A] tracking-tight">모두의 하늘로 날다</p>
               <p className="mt-1 text-sm tracking-[0.15em] text-[#6B7A8D]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>FLY HIGH · EVERYONE&apos;S SKY</p>
             </div>
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]"><Calendar className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span className="font-medium">2026년 10월 9일(금) — 11일(일), 3일간</span></div>
-              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span>충청북도 청주시 오송 항공스포츠파크 일원</span></div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <SectionLabel>D-DAY COUNT</SectionLabel>
-              <div className="flex items-stretch gap-1">
-                {[{ label: "DAYS", value: dday.days }, { label: "HRS", value: dday.hours }, { label: "MIN", value: dday.minutes }, { label: "SEC", value: dday.seconds }].map(({ label, value }) => (
-                  <div key={label} className="flex flex-col bg-[#0D1B2A] px-4 py-3 rounded-xl">
-                    <span className="text-4xl font-bold text-white leading-none tabular-nums" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{String(value).padStart(2, "0")}</span>
-                    <span className="text-[9px] font-medium text-[#2BA8F5] tracking-[0.2em] mt-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{label}</span>
-                  </div>
-                ))}
-              </div>
+              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]"><Calendar className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span className="font-medium">2026년 11월 14일(토) — 15일(일), 2일간</span></div>
+              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span>한국항공대학교 앞</span></div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <PrimaryBtn className="px-7 py-4 text-sm tracking-wider">사전예약 하기 <ArrowRight className="w-4 h-4" /></PrimaryBtn>
@@ -404,13 +340,8 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
               <HudFrame />
               <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2">
                 <span className="w-2 h-2 bg-[#2BA8F5] rounded-full animate-pulse" />
-                <span className="text-[10px] text-white font-semibold tracking-[0.25em]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>LIVE · 2026.10.09</span>
+                <span className="text-[10px] text-white font-semibold tracking-[0.25em]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>LIVE · 2026.11.14</span>
               </div>
-            </div>
-            <div className="absolute -bottom-4 -left-4 bg-white border border-[rgba(43,168,245,0.3)] rounded-2xl px-5 py-3 shadow-[0_8px_32px_rgba(43,168,245,0.12)]">
-              <p className="text-[10px] text-[#6B7A8D] tracking-widest uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Expected Visitors</p>
-              <p className="text-3xl font-black text-[#2BA8F5] mt-0.5" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>50,000+</p>
-              <p className="text-xs text-[#0D1B2A]">방문객 목표</p>
             </div>
           </div>
         </div>
@@ -429,7 +360,7 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
             <OutlineBtn className="px-5 py-2.5 text-xs hidden md:flex" onClick={() => onNav("program")}>전체 프로그램 보기 <ArrowRight className="w-3.5 h-3.5" /></OutlineBtn>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {programs.map(p => <ProgramCard key={p.title} {...p} />)}
+            {programs.map(p => <ProgramCard key={p.index} {...p} />)}
           </div>
         </div>
       </section>
@@ -447,7 +378,7 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
             <OutlineBtn className="px-5 py-2.5 text-xs hidden md:flex">전체 소식 보기 <ArrowRight className="w-3.5 h-3.5" /></OutlineBtn>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {news.map(item => <NewsCard key={item.title} {...item} />)}
+            {news.map((item, i) => <NewsCard key={i} {...item} />)}
           </div>
         </div>
       </section>
@@ -465,9 +396,9 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
                 <h2 className="text-5xl font-black text-[#0D1B2A] leading-none mt-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>오시는 길</h2>
               </div>
               <div className="flex flex-col gap-4">
-                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[#2BA8F5]"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">행사장 주소</p><p className="text-sm text-[#6B7A8D] mt-0.5">충청북도 청주시 흥덕구 오송읍<br />오송항공스포츠파크</p></div></div>
-                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[rgba(13,27,42,0.15)]"><Clock className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">운영 시간</p><p className="text-sm text-[#6B7A8D] mt-0.5">09:00 — 18:00 (3일간, 입장 마감 17:00)</p></div></div>
-                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[rgba(13,27,42,0.15)]"><PlaneIcon className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">대중교통</p><p className="text-sm text-[#6B7A8D] mt-0.5">KTX 오송역에서 셔틀버스 15분<br />청주국제공항에서 승용차 20분</p></div></div>
+                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[#2BA8F5]"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">행사장 주소</p><p className="text-sm text-[#6B7A8D] mt-0.5">경기도 고양시 덕양구<br />한국항공대학교 앞</p></div></div>
+                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[rgba(13,27,42,0.15)]"><Clock className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">운영 시간</p><p className="text-sm text-[#6B7A8D] mt-0.5">09:00 — 18:00 (2일간, 입장 마감 17:00)</p></div></div>
+                <div className="flex gap-4 items-start p-4 bg-[#F4F7FA] rounded-xl border-l-2 border-[rgba(13,27,42,0.15)]"><PlaneIcon className="w-4 h-4 text-[#2BA8F5] flex-shrink-0 mt-0.5" /><div><p className="text-sm font-semibold text-[#0D1B2A]">대중교통</p><p className="text-sm text-[#6B7A8D] mt-0.5">한국항공대역(경의중앙선)에서 도보 이동<br />내비게이션 '한국항공대학교' 검색</p></div></div>
               </div>
               <div className="flex flex-wrap gap-3 pt-2">
                 <PrimaryBtn className="px-6 py-3 text-sm"><MapPin className="w-4 h-4" />길찾기</PrimaryBtn>
@@ -488,7 +419,7 @@ const HomePage = ({ onNav }: { onNav: (p: Page) => void }) => {
             <h2 className="text-2xl font-black text-[#0D1B2A] mt-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>후원 · 협력 기관</h2>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {sponsors.map(s => <SponsorLogo key={s.abbr} {...s} />)}
+            {sponsors.map(s => <SponsorLogo key={s} />)}
           </div>
         </div>
       </section>
@@ -506,18 +437,9 @@ const FestivalPage = () => {
   ];
 
   const history = [
-    { year: "2024", edition: "제1회", title: "첫 번째 비상", visitors: "14,000명", programs: "12개 프로그램", highlight: "열기구·헬기 탑승 체험 첫 도입", isCurrent: false },
-    { year: "2025", edition: "제2회", title: "날개를 펼치다", visitors: "32,000명", programs: "24개 프로그램", highlight: "항공레저 일자리박람회 신설", isCurrent: false },
-    { year: "2026", edition: "제3회", title: "모두의 하늘로 날다", visitors: "50,000+ 목표", programs: "40개+ 프로그램", highlight: "야간 열기구쇼 · 드론라이트쇼 신설", isCurrent: true },
-  ];
-
-  const orgMembers = [
-    { role: "조직위원장", name: "김항공", org: "전 국토교통부 항공정책실장" },
-    { role: "집행위원장", name: "이하늘", org: "충청북도 관광문화체육국장" },
-    { role: "사무총장", name: "박활주", org: "활주로축제 조직위원회" },
-    { role: "운영위원", name: "최레저", org: "한국항공레저스포츠협회" },
-    { role: "홍보위원", name: "정청주", org: "청주시 문화관광과" },
-    { role: "안전위원", name: "오안전", org: "한국공항공사 안전본부" },
+    { year: "2024", edition: "제1회", isCurrent: false },
+    { year: "2025", edition: "제2회", isCurrent: false },
+    { year: "2026", edition: "제3회", isCurrent: true },
   ];
 
   return (
@@ -538,7 +460,7 @@ const FestivalPage = () => {
             <HudFrame />
             <div className="absolute bottom-6 left-6 right-6">
               <p className="text-white/60 text-[10px] tracking-[0.2em] uppercase mb-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>RUNWAY FESTIVAL · AIRSHOW</p>
-              <p className="text-white text-sm font-medium">충청북도 청주시 오송 항공스포츠파크</p>
+              <p className="text-white text-sm font-medium">경기도 고양시 덕양구 한국항공대학교 앞</p>
             </div>
           </div>
 
@@ -557,14 +479,13 @@ const FestivalPage = () => {
             <div className="w-12 border-t-2 border-[#2BA8F5]" />
             <p className="text-base text-[#3A4A5C] leading-relaxed">
               활주로축제는 대한민국 항공레저스포츠의 대중화를 위해 탄생했습니다.<br />
-              누구나 하늘을 꿈꾸고, 체험하고, 하늘 위의 직업을 탐색할 수 있는 — 모두를 위한 3일간의 하늘 축제입니다.
+              누구나 하늘을 꿈꾸고, 체험하고, 하늘 위의 직업을 탐색할 수 있는 — 모두를 위한 2일간의 하늘 축제입니다.
             </p>
             <div className="flex flex-col gap-3 text-sm text-[#0D1B2A]">
-              <div className="flex items-center gap-2.5"><Calendar className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span className="font-medium">2026년 10월 9일(금) — 11일(일), 3일간</span></div>
-              <div className="flex items-center gap-2.5"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span>충청북도 청주시 오송 항공스포츠파크 일원</span></div>
+              <div className="flex items-center gap-2.5"><Calendar className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span className="font-medium">2026년 11월 14일(토) — 15일(일), 2일간</span></div>
+              <div className="flex items-center gap-2.5"><MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" /><span>한국항공대학교 앞</span></div>
             </div>
             <div className="flex flex-wrap gap-3 pt-1">
-              <PrimaryBtn className="px-6 py-3 text-sm">조직위원회 바로가기 <ArrowUpRight className="w-4 h-4" /></PrimaryBtn>
               <OutlineBtn className="px-6 py-3 text-sm">사전예약 신청 <ArrowRight className="w-4 h-4" /></OutlineBtn>
             </div>
           </div>
@@ -626,15 +547,8 @@ const FestivalPage = () => {
                     </div>
                   </div>
                   {/* Content card */}
-                  <div className={`rounded-2xl p-6 flex flex-col gap-3 border transition-all duration-300 ${h.isCurrent ? "bg-[#EAF4FD] border-[rgba(43,168,245,0.3)]" : "bg-[#F4F7FA] border-transparent"}`}>
-                    <h3 className="text-xl font-bold text-[#0D1B2A]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>"{h.title}"</h3>
-                    <div className="flex flex-col gap-1.5">
-                      {[`방문객 ${h.visitors}`, h.programs, h.highlight].map((item, j) => (
-                        <div key={j} className={`flex items-start gap-2 text-sm ${j === 2 ? "text-[#0D1B2A] font-medium mt-1" : "text-[#6B7A8D]"}`}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#2BA8F5] flex-shrink-0 mt-[5px]" />{item}
-                        </div>
-                      ))}
-                    </div>
+                  <div className={`rounded-2xl p-6 flex items-center justify-center min-h-[120px] border transition-all duration-300 ${h.isCurrent ? "bg-[#EAF4FD] border-[rgba(43,168,245,0.3)]" : "bg-[#F4F7FA] border-transparent"}`}>
+                    <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
                   </div>
                 </div>
               ))}
@@ -643,54 +557,6 @@ const FestivalPage = () => {
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-8"><RunwayDivider /></div>
-
-      {/* ── 04. People / Org Committee ─────────────────────────────────── */}
-      <section className="py-24 bg-white">
-        <div className="max-w-[1440px] mx-auto px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            {/* Left: Text + member grid */}
-            <div className="flex flex-col gap-8">
-              <div>
-                <SectionLabel>ORGANIZING COMMITTEE</SectionLabel>
-                <h2 className="text-5xl font-black text-[#0D1B2A] leading-[1.05] mt-3" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-                  축제를 만들어가는<br /><span className="text-[#2BA8F5]">사람들</span>
-                </h2>
-                <p className="text-base text-[#3A4A5C] leading-relaxed mt-5">
-                  활주로축제는 항공, 관광, 레저스포츠, 지역문화 등 다양한 분야의 전문가들이 모여 운영합니다. 하늘을 향한 열정 하나로 뭉친 이들이 매년 더 높이, 더 멀리 날아오를 준비를 합니다.
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {orgMembers.map((m, i) => (
-                  <div key={i} className="flex flex-col gap-1 p-4 bg-[#F4F7FA] rounded-xl border border-transparent hover:border-[rgba(43,168,245,0.3)] hover:bg-[#EAF4FD] transition-all duration-200">
-                    <span className="text-[10px] font-semibold tracking-[0.15em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{m.role}</span>
-                    <p className="text-base font-bold text-[#0D1B2A]">{m.name}</p>
-                    <p className="text-xs text-[#6B7A8D] leading-snug">{m.org}</p>
-                  </div>
-                ))}
-              </div>
-              <OutlineBtn className="self-start px-6 py-3 text-sm">
-                조직위원회 소개 전문 보기 <ArrowUpRight className="w-4 h-4" />
-              </OutlineBtn>
-            </div>
-
-            {/* Right: Image */}
-            <div className="relative h-[560px] rounded-3xl overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&h=700&fit=crop&auto=format"
-                alt="축제 조직위원회 회의 모습"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[rgba(13,27,42,0.35)] via-transparent to-transparent pointer-events-none" />
-              <HudFrame />
-              <div className="absolute bottom-6 left-6">
-                <p className="text-white/60 text-[10px] tracking-[0.2em] uppercase mb-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>ORG COMMITTEE · 2026</p>
-                <p className="text-white text-sm font-semibold">활주로축제 조직위원회 정기회의</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 };
@@ -698,60 +564,12 @@ const FestivalPage = () => {
 // ─── PROGRAM PAGE ─────────────────────────────────────────────────────────────
 
 const PROGRAMS = [
-  {
-    img: "https://images.unsplash.com/photo-1569041032620-2d0ee0b7b673?w=600&h=400&fit=crop&auto=format",
-    alt: "형형색색 열기구들이 하늘에 가득한 축제 풍경",
-    category: "체험", categoryColor: "bg-[#2BA8F5] text-white",
-    title: "열기구 탑승 체험",
-    subtitle: "Hot Air Balloon Ride",
-    desc: "전문 파일럿과 함께하는 계류 열기구 탑승. 지상 30m 하늘에서 내려다보는 특별한 시선.",
-    quota: "회당 4인", duration: "약 15분",
-  },
-  {
-    img: "https://images.unsplash.com/photo-1763992525980-a8362f7aced2?w=600&h=400&fit=crop&auto=format",
-    alt: "에어쇼 비행기가 관중 위를 저공 비행하는 모습",
-    category: "비행 시연", categoryColor: "bg-[#0D1B2A] text-white",
-    title: "항공레저 에어쇼",
-    subtitle: "Aviation Airshow",
-    desc: "고성능 경량항공기와 무인기의 화려한 에어쇼. 매일 3회 정기 공연, 야간 드론라이트쇼 포함.",
-    quota: "전체 관람 가능", duration: "회당 30분",
-  },
-  {
-    img: "https://images.unsplash.com/photo-1763992525240-1f78b9030985?w=600&h=400&fit=crop&auto=format",
-    alt: "헬리콥터가 군중 위로 낮게 비행하는 장면",
-    category: "체험", categoryColor: "bg-[#2BA8F5] text-white",
-    title: "헬기 탑승 체험",
-    subtitle: "Helicopter Experience",
-    desc: "현직 조종사와 동승하는 헬리콥터 비행. 활주로를 이륙해 오송 상공을 가르는 짜릿한 체험.",
-    quota: "회당 3인", duration: "약 10분",
-  },
-  {
-    img: "https://images.unsplash.com/photo-1781029711378-e17c0c6bd0d1?w=600&h=400&fit=crop&auto=format",
-    alt: "항공 박람회 전시 부스에서 방문객들이 상담하는 모습",
-    category: "박람회", categoryColor: "bg-[#EAF4FD] text-[#2BA8F5] border border-[#2BA8F5]",
-    title: "항공레저 일자리박람회",
-    subtitle: "Aviation Career Fair",
-    desc: "항공사·드론 기업·레저스포츠 기관 30개사 참여. 채용 상담, 자격증 안내, 직무 체험까지.",
-    quota: "자유 입장", duration: "3일 내내",
-  },
-  {
-    img: "https://images.unsplash.com/photo-1777669165120-061c808b77cd?w=600&h=400&fit=crop&auto=format",
-    alt: "두 명의 패러글라이더가 파란 하늘을 날고 있는 모습",
-    category: "체험", categoryColor: "bg-[#2BA8F5] text-white",
-    title: "항공레저 체험존",
-    subtitle: "Leisure Aviation Zone",
-    desc: "드론 레이싱, 패러글라이딩 시뮬레이터, RC 항공기 체험. 전 연령 참여 가능한 종합 체험 공간.",
-    quota: "자유 입장", duration: "운영 시간 내",
-  },
-  {
-    img: "https://images.unsplash.com/photo-1756930149466-88211c6c3841?w=600&h=400&fit=crop&auto=format",
-    alt: "야외 행사장에 경량 비행기들이 전시된 모습",
-    category: "마켓·문화", categoryColor: "bg-[#F4F7FA] text-[#6B7A8D] border border-[rgba(13,27,42,0.15)]",
-    title: "항공문화 마켓 & 푸드존",
-    subtitle: "Aviation Market & Food",
-    desc: "항공 관련 굿즈, 모형 비행기, 키덜트 아이템과 지역 먹거리가 한자리에 모인 야외 마켓.",
-    quota: "자유 입장", duration: "3일 내내",
-  },
+  { category: "체험", categoryColor: "bg-[#2BA8F5] text-white" },
+  { category: "비행 시연", categoryColor: "bg-[#0D1B2A] text-white" },
+  { category: "체험", categoryColor: "bg-[#2BA8F5] text-white" },
+  { category: "박람회", categoryColor: "bg-[#EAF4FD] text-[#2BA8F5] border border-[#2BA8F5]" },
+  { category: "체험", categoryColor: "bg-[#2BA8F5] text-white" },
+  { category: "마켓·문화", categoryColor: "bg-[#F4F7FA] text-[#6B7A8D] border border-[rgba(13,27,42,0.15)]" },
 ];
 
 const ZONES = [
@@ -778,54 +596,10 @@ const ZONES = [
   },
 ];
 
-type ScheduleDay = "fri" | "sat" | "sun";
-
-const SCHEDULE: Record<ScheduleDay, { time: string; program: string; zone: string; quota: string; status: "예약가능" | "마감임박" | "현장접수" | "상시운영" }[]> = {
-  fri: [
-    { time: "09:00", program: "개막식 & 에어쇼", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-    { time: "10:00", program: "열기구 탑승 체험 1회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "예약가능" },
-    { time: "11:30", program: "헬기 탑승 체험 1회차", zone: "A구역 헬기 패드", quota: "3인/회 × 3팀", status: "예약가능" },
-    { time: "13:00", program: "항공레저 일자리박람회 오픈", zone: "C구역 전시관", quota: "자유 입장", status: "상시운영" },
-    { time: "14:30", program: "열기구 탑승 체험 2회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "마감임박" },
-    { time: "16:00", program: "에어쇼 2회차", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-    { time: "19:30", program: "드론라이트쇼 (야간)", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-  ],
-  sat: [
-    { time: "09:30", program: "열기구 탑승 체험 1회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "예약가능" },
-    { time: "10:30", program: "드론 레이싱 체험", zone: "C구역 드론 존", quota: "선착순 20명", status: "현장접수" },
-    { time: "11:30", program: "헬기 탑승 체험 1회차", zone: "A구역 헬기 패드", quota: "3인/회 × 3팀", status: "마감임박" },
-    { time: "13:00", program: "패러글라이딩 시뮬레이터", zone: "C구역 체험 존", quota: "자유 입장", status: "상시운영" },
-    { time: "14:00", program: "에어쇼 메인 공연", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-    { time: "15:30", program: "열기구 탑승 체험 2회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "예약가능" },
-    { time: "19:30", program: "드론라이트쇼 (야간)", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-  ],
-  sun: [
-    { time: "09:30", program: "열기구 탑승 체험 1회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "예약가능" },
-    { time: "10:30", program: "항공레저 취업상담 세미나", zone: "C구역 세미나실", quota: "선착순 50명", status: "현장접수" },
-    { time: "11:30", program: "헬기 탑승 체험 1회차", zone: "A구역 헬기 패드", quota: "3인/회 × 3팀", status: "예약가능" },
-    { time: "13:30", program: "에어쇼 피날레 공연", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-    { time: "15:00", program: "열기구 탑승 체험 마지막 회차", zone: "A구역 열기구 존", quota: "4인/회 × 4팀", status: "마감임박" },
-    { time: "16:30", program: "폐막식 & 시상식", zone: "B구역 메인무대", quota: "전체 관람", status: "상시운영" },
-  ],
-};
-
-const STATUS_STYLE: Record<string, string> = {
-  예약가능: "bg-[#EAF4FD] text-[#2BA8F5] border border-[#2BA8F5]",
-  마감임박: "bg-[#FFF3E0] text-[#E67E22] border border-[#E67E22]",
-  현장접수: "bg-[#F4F7FA] text-[#6B7A8D] border border-[rgba(13,27,42,0.2)]",
-  상시운영: "bg-[#F0FAF0] text-[#27AE60] border border-[#27AE60]",
-};
-
 const ProgramPage = () => {
-  const [activeDay, setActiveDay] = useState<ScheduleDay>("fri");
   const [activeFilter, setActiveFilter] = useState<"전체" | "체험" | "비행 시연" | "박람회" | "마켓·문화">("전체");
 
   const FILTERS = ["전체", "체험", "비행 시연", "박람회", "마켓·문화"] as const;
-  const DAY_TABS: { key: ScheduleDay; label: string; sub: string }[] = [
-    { key: "fri", label: "10.09", sub: "금요일" },
-    { key: "sat", label: "10.10", sub: "토요일" },
-    { key: "sun", label: "10.11", sub: "일요일" },
-  ];
 
   const filtered = activeFilter === "전체"
     ? PROGRAMS
@@ -851,7 +625,7 @@ const ProgramPage = () => {
             {[
               { val: "40+", label: "총 프로그램" },
               { val: "3", label: "운영 구역" },
-              { val: "3일", label: "운영 기간" },
+              { val: "2일", label: "운영 기간" },
               { val: "50,000+", label: "방문객 목표" },
             ].map(s => (
               <div key={s.label} className="flex items-baseline gap-1.5">
@@ -891,42 +665,15 @@ const ProgramPage = () => {
             {filtered.map((p, i) => (
               <article
                 key={i}
-                className="group bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-300 hover:shadow-[0_12px_40px_rgba(43,168,245,0.15)] hover:-translate-y-1"
+                className="bg-white border border-[rgba(13,27,42,0.09)] rounded-2xl overflow-hidden flex flex-col min-h-[220px] transition-all duration-300 hover:shadow-[0_12px_40px_rgba(43,168,245,0.15)] hover:-translate-y-1"
               >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  <img src={p.img} alt={p.alt} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[rgba(13,27,42,0.3)] to-transparent pointer-events-none" />
-                  {/* HUD corner */}
-                  <div className="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-white opacity-50" />
-                  <div className="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-white opacity-50" />
-                  {/* Category badge */}
-                  <span className={`absolute bottom-3 left-3 text-[10px] font-semibold px-2.5 py-1 rounded-full tracking-widest ${p.categoryColor}`} style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+                <div className="p-5">
+                  <span className={`inline-block text-[10px] font-semibold px-2.5 py-1 rounded-full tracking-widest ${p.categoryColor}`} style={{ fontFamily: "'JetBrains Mono', monospace" }}>
                     {p.category}
                   </span>
                 </div>
-
-                {/* Content */}
-                <div className="flex flex-col gap-3 p-5 flex-1">
-                  <div>
-                    <h3 className="text-lg font-bold text-[#0D1B2A] leading-tight group-hover:text-[#2BA8F5] transition-colors duration-200">{p.title}</h3>
-                    <p className="text-xs text-[#6B7A8D] mt-0.5 tracking-wider" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{p.subtitle}</p>
-                  </div>
-                  <p className="text-sm text-[#6B7A8D] leading-relaxed flex-1">{p.desc}</p>
-                  <div className="flex items-center gap-4 pt-3 border-t border-[rgba(13,27,42,0.07)]">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-[#6B7A8D] tracking-wider uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>정원</span>
-                      <span className="text-xs font-semibold text-[#0D1B2A]">{p.quota}</span>
-                    </div>
-                    <div className="w-px h-6 bg-[rgba(13,27,42,0.1)]" />
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-[#6B7A8D] tracking-wider uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>소요시간</span>
-                      <span className="text-xs font-semibold text-[#0D1B2A]">{p.duration}</span>
-                    </div>
-                    <div className="ml-auto">
-                      <PrimaryBtn className="px-4 py-2 text-xs">예약 <ArrowRight className="w-3 h-3" /></PrimaryBtn>
-                    </div>
-                  </div>
+                <div className="flex-1 flex items-center justify-center pb-6">
+                  <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
                 </div>
               </article>
             ))}
@@ -985,61 +732,9 @@ const ProgramPage = () => {
             <h2 className="text-5xl font-black text-[#0D1B2A] leading-none" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>일정 타임테이블</h2>
           </div>
 
-          {/* Day tabs */}
-          <div className="flex gap-2 mb-8">
-            {DAY_TABS.map(d => (
-              <button
-                key={d.key}
-                onClick={() => setActiveDay(d.key)}
-                className={`flex flex-col items-center px-7 py-3.5 rounded-2xl border transition-all duration-200 ${activeDay === d.key ? "bg-[#0D1B2A] border-[#0D1B2A] text-white shadow-[0_4px_16px_rgba(13,27,42,0.2)]" : "bg-white border-[rgba(13,27,42,0.12)] text-[#6B7A8D] hover:border-[#2BA8F5] hover:text-[#2BA8F5]"}`}
-              >
-                <span className="text-lg font-black leading-none" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{d.label}</span>
-                <span className="text-[10px] mt-0.5 tracking-widest" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{d.sub}</span>
-              </button>
-            ))}
+          <div className="rounded-2xl border border-[rgba(13,27,42,0.09)] py-24 flex items-center justify-center">
+            <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
           </div>
-
-          {/* Table */}
-          <div className="rounded-2xl border border-[rgba(13,27,42,0.09)] overflow-hidden">
-            {/* Header */}
-            <div className="grid grid-cols-[100px_1fr_160px_120px_120px] bg-[#0D1B2A] text-white text-[10px] font-semibold tracking-[0.15em] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-              <div className="px-5 py-4">시간</div>
-              <div className="px-5 py-4">프로그램</div>
-              <div className="px-5 py-4">장소</div>
-              <div className="px-5 py-4">정원</div>
-              <div className="px-5 py-4">접수 상태</div>
-            </div>
-            {/* Rows */}
-            {SCHEDULE[activeDay].map((row, i) => (
-              <div
-                key={i}
-                className={`grid grid-cols-[100px_1fr_160px_120px_120px] items-center border-b border-[rgba(13,27,42,0.06)] transition-colors duration-150 hover:bg-[#F8FBFF] ${i % 2 === 0 ? "bg-white" : "bg-[#FAFBFC]"}`}
-              >
-                <div className="px-5 py-4">
-                  <span className="text-sm font-bold text-[#0D1B2A] tabular-nums" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{row.time}</span>
-                </div>
-                <div className="px-5 py-4">
-                  <p className="text-sm font-semibold text-[#0D1B2A]">{row.program}</p>
-                </div>
-                <div className="px-5 py-4">
-                  <p className="text-xs text-[#6B7A8D]">{row.zone}</p>
-                </div>
-                <div className="px-5 py-4">
-                  <p className="text-xs text-[#6B7A8D]">{row.quota}</p>
-                </div>
-                <div className="px-5 py-4">
-                  <span className={`inline-block text-[10px] font-semibold px-2.5 py-1 rounded-full tracking-wider ${STATUS_STYLE[row.status]}`} style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                    {row.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-xs text-[#6B7A8D] mt-4 flex items-center gap-1.5">
-            <span className="w-3 h-3 text-[#2BA8F5]">ℹ</span>
-            일정은 현장 상황에 따라 변경될 수 있습니다. 최신 일정은 공식 SNS에서 확인하세요.
-          </p>
         </div>
       </section>
 
@@ -1118,57 +813,113 @@ const ProgramPage = () => {
 
 // ─── CONTACT PAGE ────────────────────────────────────────────────────────────
 
-const FAQ_ITEMS = [
-  {
-    q: "사전예약을 하지 않으면 입장이 불가능한가요?",
-    a: "열기구·헬기 탑승 등 일부 체험 프로그램은 사전예약이 필수입니다. 그러나 에어쇼 관람, 항공문화 마켓, 체험존 등 대부분의 프로그램은 사전예약 없이 현장에서 자유롭게 참여하실 수 있습니다.",
-  },
-  {
-    q: "주차는 가능한가요? 주차 요금이 있나요?",
-    a: "행사장 인근에 무료 임시 주차장이 운영됩니다. 단, 행사 기간 중 주차 공간이 매우 혼잡하므로 대중교통(KTX 오송역 → 셔틀버스) 이용을 적극 권장합니다. 오송역에서 무료 셔틀버스가 15분 간격으로 운행됩니다.",
-  },
-  {
-    q: "어린이도 탑승 체험에 참가할 수 있나요?",
-    a: "열기구 탑승 체험은 신장 120cm 이상, 만 6세 이상이면 보호자 동반 시 참여 가능합니다. 헬기 탑승은 만 12세 이상(신장 140cm 이상)부터 가능합니다. 드론 체험존은 전 연령 참여 가능합니다.",
-  },
-  {
-    q: "예약을 취소하거나 변경할 수 있나요?",
-    a: "예약 취소는 체험 당일 기준 3일 전까지 전액 환불 가능합니다. 2일 전부터는 50% 환불, 당일 취소는 환불이 불가합니다. 일정 변경은 잔여 자리가 있을 경우 1회에 한해 가능합니다. 예약 변경 및 취소는 공식 홈페이지 마이페이지 또는 전화 문의로 가능합니다.",
-  },
-  {
-    q: "장애인·고령자를 위한 편의시설이 있나요?",
-    a: "행사장 내 휠체어 이동 통로, 장애인 화장실, 의무실이 운영됩니다. 교통약자를 위한 전동 카트 셔틀이 주차장에서 행사장까지 운행됩니다. 사전에 운영본부(043-000-0001)로 연락하시면 더욱 편리하게 안내받으실 수 있습니다.",
-  },
-  {
-    q: "단체 관람 및 기업 참가 신청은 어떻게 하나요?",
-    a: "20인 이상 단체 관람은 공식 홈페이지 단체 신청 폼 또는 이메일(group@runway-festival.kr)로 접수하시면 됩니다. 박람회 기업 부스 참가 신청은 별도 안내 페이지를 통해 접수 가능하며, 모집 기한은 2026년 9월 1일입니다.",
-  },
-];
-
-const ContactPage = ({ onNav }: { onNav: (p: Page) => void }) => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
+const AccessPage = ({ onNav }: { onNav: (p: Page) => void }) => {
   const transports = [
     {
       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="w-5 h-5"><path d="M3 17L3 7Q3 5 5 5L19 5Q21 5 21 7L21 17"/><rect x="1" y="17" width="22" height="3" rx="1"/><circle cx="7" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/><line x1="8" y1="10" x2="16" y2="10"/></svg>,
-      label: "KTX / SRT",
-      title: "오송역 하차 → 무료 셔틀버스",
-      detail: "KTX·SRT 오송역 1번 출구 앞 셔틀버스 탑승 → 행사장까지 약 15분\n셔틀 운행: 09:00 — 18:00 / 15분 간격",
+      label: "지하철",
+      title: "한국항공대역(경의중앙선) 하차 → 도보 이동",
+      detail: "한국항공대역 하차 후 한국항공대학교 정문까지 도보 이동\n행사장 안내판을 따라 이동해 주세요",
+    },
+    {
+      icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="w-5 h-5"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="3" y1="11" x2="21" y2="11"/><circle cx="7" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg>,
+      label: "버스",
+      title: "한국항공대학교 정류장 하차",
+      detail: "학교 앞 버스 정류장에서 도보 이동 가능\n노선 정보는 대중교통 앱에서 확인해 주세요",
     },
     {
       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="w-5 h-5"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>,
       label: "승용차",
-      title: "청주IC → 오송 방면 15분",
-      detail: "경부고속도로 청주IC 또는 오송IC 진출\n행사장 내 무료 임시주차장 운영 (선착순, 혼잡 예상)",
-    },
-    {
-      icon: <PlaneIcon className="w-5 h-5" />,
-      label: "항공",
-      title: "청주국제공항 → 승용차 20분",
-      detail: "청주국제공항에서 택시 또는 렌터카 이용\n오송항공스포츠파크까지 약 20분 소요",
+      title: "내비게이션 '한국항공대학교' 검색",
+      detail: "학교 인근 임시 주차 공간 이용 가능 (혼잡 예상)\n대중교통 이용을 권장합니다",
     },
   ];
 
+  return (
+    <>
+      {/* ── Page Hero ─────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden" style={{ background: "linear-gradient(160deg, #C8E9FF 0%, #E4F4FF 30%, #F5FAFF 60%, #ffffff 100%)" }}>
+        <GridBackground className="opacity-50" />
+        <div className="relative z-10 max-w-[1440px] mx-auto px-8 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+          {/* Left: text */}
+          <div className="flex flex-col gap-6">
+            <div>
+              <SectionLabel>ACCESS</SectionLabel>
+              <h1 className="text-[64px] font-black text-[#0D1B2A] leading-none mt-3" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                오시는 길
+              </h1>
+            </div>
+            <p className="text-base text-[#3A4A5C] leading-relaxed max-w-sm">
+              한국항공대학교 앞, 전국 어디서든 활주로축제 행사장까지 편리하게 오실 수 있습니다.
+            </p>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]">
+                <MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" />
+                <span className="font-medium">경기도 고양시 덕양구 한국항공대학교 앞</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]">
+                <Clock className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" />
+                <span>09:00 — 18:00 (2일간, 입장 마감 17:00)</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <PrimaryBtn className="px-6 py-3 text-sm">
+                <MapPin className="w-4 h-4" /> 길찾기 열기
+              </PrimaryBtn>
+              <OutlineBtn className="px-6 py-3 text-sm" onClick={() => onNav("program")}>
+                프로그램 예약 <ArrowRight className="w-4 h-4" />
+              </OutlineBtn>
+            </div>
+          </div>
+
+          {/* Right: Map visual */}
+          <div className="relative h-[380px] rounded-3xl overflow-hidden bg-[#F4F7FA] border border-[rgba(13,27,42,0.09)] flex items-center justify-center">
+            <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0"><RunwayDivider /></div>
+      </section>
+
+      {/* ── 02. Directions ────────────────────────────────────────────── */}
+      <section className="py-24 bg-white">
+        <div className="max-w-[1440px] mx-auto px-8">
+          <div className="flex flex-col gap-2 mb-12">
+            <SectionLabel>DIRECTIONS</SectionLabel>
+            <h2 className="text-5xl font-black text-[#0D1B2A] leading-none" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>찾아오시는 방법</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {transports.map((t, i) => (
+              <div key={i} className="group flex flex-col gap-4 p-6 bg-[#F4F7FA] rounded-2xl border border-transparent hover:border-[rgba(43,168,245,0.3)] hover:bg-[#EAF4FD] transition-all duration-200">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[rgba(13,27,42,0.08)] flex items-center justify-center text-[#2BA8F5] flex-shrink-0 shadow-sm">
+                  {t.icon}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{t.label}</p>
+                  <p className="text-sm font-bold text-[#0D1B2A]">{t.title}</p>
+                  <p className="text-xs text-[#6B7A8D] leading-relaxed whitespace-pre-line mt-0.5">{t.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Recommended route chip */}
+          <div className="flex items-center gap-3 p-4 bg-[#0D1B2A] rounded-2xl mt-5">
+            <div className="w-2 h-2 rounded-full bg-[#2BA8F5] animate-pulse flex-shrink-0" />
+            <p className="text-sm text-white">
+              <span className="text-[#2BA8F5] font-semibold">추천 경로:</span> 한국항공대역(경의중앙선) 하차 → 도보 이동 → 한국항공대학교 정문
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+// ─── INQUIRY PAGE ────────────────────────────────────────────────────────────
+
+const InquiryPage = () => {
   const contacts = [
     { label: "운영본부 대표번호", value: "043-000-0000", icon: <Phone className="w-4 h-4 text-[#2BA8F5]" /> },
     { label: "이메일 문의", value: "info@runway-festival.kr", icon: <Mail className="w-4 h-4 text-[#2BA8F5]" /> },
@@ -1186,102 +937,50 @@ const ContactPage = ({ onNav }: { onNav: (p: Page) => void }) => {
           {/* Left: text */}
           <div className="flex flex-col gap-6">
             <div>
-              <SectionLabel>ACCESS & CONTACT</SectionLabel>
+              <SectionLabel>CONTACT</SectionLabel>
               <h1 className="text-[64px] font-black text-[#0D1B2A] leading-none mt-3" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-                오시는 길 &<br /><span className="text-[#2BA8F5]">참가 문의</span>
+                참가·문의
               </h1>
             </div>
             <p className="text-base text-[#3A4A5C] leading-relaxed max-w-sm">
-              KTX 오송역에서 무료 셔틀버스로 단 15분. 전국 어디서든 활주로축제 행사장까지 편리하게 오실 수 있습니다.
+              사전예약, 단체 참가, 기업 부스 신청 등 궁금하신 점은 운영본부로 편하게 문의해 주세요.
             </p>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]">
-                <MapPin className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" />
-                <span className="font-medium">충청북도 청주시 흥덕구 오송읍 오송항공스포츠파크</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-sm text-[#0D1B2A]">
-                <Clock className="w-4 h-4 text-[#2BA8F5] flex-shrink-0" />
-                <span>09:00 — 18:00 (3일간, 입장 마감 17:00)</span>
-              </div>
-            </div>
             <div className="flex flex-wrap gap-3 pt-1">
               <PrimaryBtn className="px-6 py-3 text-sm">
-                <MapPin className="w-4 h-4" /> 길찾기 열기
+                <Phone className="w-4 h-4" /> 전화 문의
               </PrimaryBtn>
-              <OutlineBtn className="px-6 py-3 text-sm" onClick={() => onNav("program")}>
-                프로그램 예약 <ArrowRight className="w-4 h-4" />
+              <OutlineBtn className="px-6 py-3 text-sm">
+                <Mail className="w-4 h-4" /> 이메일 문의
               </OutlineBtn>
             </div>
           </div>
 
-          {/* Right: Map visual */}
+          {/* Right: Image */}
           <div className="relative h-[380px] rounded-3xl overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=860&h=600&fit=crop&auto=format"
-              alt="충청북도 청주시 오송 일원 위성 지도"
-              className="w-full h-full object-cover opacity-80"
+              src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&h=700&fit=crop&auto=format"
+              alt="운영본부 상담 데스크"
+              className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(13,27,42,0.3)] via-transparent to-transparent pointer-events-none" />
-            <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "linear-gradient(rgba(43,168,245,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(43,168,245,0.12) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
-            {/* Pin */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full flex flex-col items-center gap-1">
-              <div className="bg-[#2BA8F5] text-white text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap shadow-lg" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                오송항공스포츠파크
-              </div>
-              <div className="w-4 h-4 bg-[#2BA8F5] rounded-full shadow-[0_0_16px_rgba(43,168,245,0.8)] ring-4 ring-[rgba(43,168,245,0.25)]" />
-            </div>
-            {/* HUD corners */}
-            <div className="absolute top-4 left-4 w-7 h-7 border-t-2 border-l-2 border-[#2BA8F5] opacity-70" />
-            <div className="absolute top-4 right-4 w-7 h-7 border-t-2 border-r-2 border-[#2BA8F5] opacity-70" />
-            <div className="absolute bottom-4 left-4 w-7 h-7 border-b-2 border-l-2 border-[#2BA8F5] opacity-70" />
-            <div className="absolute bottom-4 right-4 w-7 h-7 border-b-2 border-r-2 border-[#2BA8F5] opacity-70" />
-            {/* Coord label */}
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-medium text-[#0D1B2A] border border-[rgba(43,168,245,0.3)]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-              36.9984° N · 127.1089° E
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(13,27,42,0.35)] via-transparent to-transparent pointer-events-none" />
+            <HudFrame />
+            <div className="absolute bottom-6 left-6">
+              <p className="text-white/60 text-[10px] tracking-[0.2em] uppercase mb-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>RUNWAY FESTIVAL · CONTACT</p>
+              <p className="text-white text-sm font-semibold">궁금한 점은 언제든 문의해 주세요</p>
             </div>
           </div>
         </div>
         <div className="absolute bottom-0 left-0 right-0"><RunwayDivider /></div>
       </section>
 
-      {/* ── 02. Transport & Contact ────────────────────────────────────── */}
+      {/* ── 02. Contact Info ──────────────────────────────────────────── */}
       <section className="py-24 bg-white">
         <div className="max-w-[1440px] mx-auto px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-          {/* Left: How to get there */}
+          {/* Left: Contact info */}
           <div className="flex flex-col gap-7">
             <div>
-              <SectionLabel>DIRECTIONS</SectionLabel>
-              <h2 className="text-4xl font-black text-[#0D1B2A] leading-none mt-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>찾아오시는 방법</h2>
-            </div>
-            <div className="flex flex-col gap-4">
-              {transports.map((t, i) => (
-                <div key={i} className="group flex gap-5 p-5 bg-[#F4F7FA] rounded-2xl border border-transparent hover:border-[rgba(43,168,245,0.3)] hover:bg-[#EAF4FD] transition-all duration-200">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[rgba(13,27,42,0.08)] flex items-center justify-center text-[#2BA8F5] flex-shrink-0 shadow-sm">
-                    {t.icon}
-                  </div>
-                  <div className="flex flex-col gap-1 flex-1">
-                    <p className="text-[10px] font-semibold tracking-[0.2em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{t.label}</p>
-                    <p className="text-sm font-bold text-[#0D1B2A]">{t.title}</p>
-                    <p className="text-xs text-[#6B7A8D] leading-relaxed whitespace-pre-line mt-0.5">{t.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Recommended route chip */}
-            <div className="flex items-center gap-3 p-4 bg-[#0D1B2A] rounded-2xl">
-              <div className="w-2 h-2 rounded-full bg-[#2BA8F5] animate-pulse flex-shrink-0" />
-              <p className="text-sm text-white">
-                <span className="text-[#2BA8F5] font-semibold">추천 경로:</span> KTX 오송역 → 1번 출구 → 무료 셔틀버스 → 행사장 (15분)
-              </p>
-            </div>
-          </div>
-
-          {/* Right: Contact info */}
-          <div className="flex flex-col gap-7">
-            <div>
-              <SectionLabel>CONTACT</SectionLabel>
+              <SectionLabel>CONTACT INFO</SectionLabel>
               <h2 className="text-4xl font-black text-[#0D1B2A] leading-none mt-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>문의 안내</h2>
             </div>
 
@@ -1298,8 +997,14 @@ const ContactPage = ({ onNav }: { onNav: (p: Page) => void }) => {
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* SNS quick links */}
+          {/* Right: SNS quick links */}
+          <div className="flex flex-col gap-7">
+            <div>
+              <SectionLabel>SNS</SectionLabel>
+              <h2 className="text-4xl font-black text-[#0D1B2A] leading-none mt-2" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>공식 채널</h2>
+            </div>
             <div className="p-6 bg-[#EAF4FD] rounded-2xl border border-[rgba(43,168,245,0.2)] flex flex-col gap-4">
               <div>
                 <p className="text-[10px] font-semibold tracking-[0.2em] text-[#2BA8F5] uppercase" style={{ fontFamily: "'JetBrains Mono', monospace" }}>SNS & 공식 채널</p>
@@ -1334,44 +1039,8 @@ const ContactPage = ({ onNav }: { onNav: (p: Page) => void }) => {
               <p className="text-sm text-[#6B7A8D] mt-1">궁금하신 점을 먼저 확인해보세요. 추가 문의는 운영본부로 연락해 주세요.</p>
             </div>
 
-            <div className="flex flex-col gap-3">
-              {FAQ_ITEMS.map((item, i) => {
-                const isOpen = openFaq === i;
-                return (
-                  <div
-                    key={i}
-                    className={`rounded-2xl border overflow-hidden transition-all duration-200 ${isOpen ? "border-[rgba(43,168,245,0.4)] shadow-[0_4px_20px_rgba(43,168,245,0.08)]" : "border-[rgba(13,27,42,0.09)] hover:border-[rgba(43,168,245,0.3)]"}`}
-                  >
-                    <button
-                      onClick={() => setOpenFaq(isOpen ? null : i)}
-                      className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left bg-white hover:bg-[#FAFBFC] transition-colors duration-150"
-                    >
-                      <div className="flex items-center gap-4">
-                        <span
-                          className={`text-sm font-black w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 ${isOpen ? "bg-[#2BA8F5] text-white" : "bg-[#EAF4FD] text-[#2BA8F5]"}`}
-                          style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                        >
-                          Q
-                        </span>
-                        <span className="text-sm font-semibold text-[#0D1B2A] leading-snug">{item.q}</span>
-                      </div>
-                      <div className={`w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0 transition-all duration-300 ${isOpen ? "bg-[#2BA8F5] border-[#2BA8F5] rotate-180" : "border-[rgba(13,27,42,0.2)]"}`}>
-                        <svg viewBox="0 0 16 16" fill="none" stroke={isOpen ? "white" : "#6B7A8D"} strokeWidth="1.5" className="w-3 h-3">
-                          <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </div>
-                    </button>
-                    {isOpen && (
-                      <div className="px-6 pb-5 bg-[#F8FBFF] border-t border-[rgba(43,168,245,0.1)]">
-                        <div className="flex gap-4 pt-4">
-                          <span className="text-sm font-black w-7 h-7 rounded-full bg-[#0D1B2A] text-white flex items-center justify-center flex-shrink-0 mt-0.5" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>A</span>
-                          <p className="text-sm text-[#3A4A5C] leading-relaxed">{item.a}</p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="rounded-2xl border border-[rgba(13,27,42,0.09)] py-16 flex items-center justify-center">
+              <p className="text-sm text-[#6B7A8D]">현재 준비중입니다</p>
             </div>
 
             {/* Still have questions */}
@@ -1433,7 +1102,7 @@ const BOT_RESPONSES: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["오시는", "교통", "셔틀", "ktx", "기차", "버스", "주차", "길"],
-    answer: "행사장(오송항공스포츠파크)까지 오시는 방법입니다 ✈️\n\n• KTX/SRT 오송역 1번 출구 → 무료 셔틀버스 15분\n• 승용차: 청주IC 또는 오송IC 진출 후 15분\n• 청주공항 → 택시 약 20분\n\n주차 혼잡이 예상되므로 대중교통 이용을 추천드립니다!",
+    answer: "행사장(한국항공대학교 앞)까지 오시는 방법입니다 ✈️\n\n• 지하철: 한국항공대역(경의중앙선) 하차 → 도보 이동\n• 버스: 한국항공대학교 정류장 하차\n• 승용차: 내비게이션 '한국항공대학교' 검색\n\n주차 혼잡이 예상되므로 대중교통 이용을 추천드립니다!",
   },
   {
     keywords: ["프로그램", "체험", "일정"],
@@ -1449,7 +1118,7 @@ const BOT_RESPONSES: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["헬기", "헬리콥터"],
-    answer: "헬기 탑승 체험 안내입니다 🚁\n\n• 신장 140cm 이상, 만 12세 이상\n• 현직 조종사와 동승, 오송 상공 비행\n• 소요 시간: 약 10분\n• 정원: 회당 3인\n• 사전예약 필수 (조기 마감 가능)\n\n인기가 매우 높으니 서둘러 예약하세요!",
+    answer: "헬기 탑승 체험 안내입니다 🚁\n\n• 신장 140cm 이상, 만 12세 이상\n• 현직 조종사와 동승, 항공대 상공 비행\n• 소요 시간: 약 10분\n• 정원: 회당 3인\n• 사전예약 필수 (조기 마감 가능)\n\n인기가 매우 높으니 서둘러 예약하세요!",
   },
   {
     keywords: ["드론", "라이트쇼", "야간"],
@@ -1633,8 +1302,8 @@ export default function App() {
       {activePage === "home"     && <HomePage onNav={handleNav} />}
       {activePage === "festival" && <FestivalPage />}
       {activePage === "program"  && <ProgramPage />}
-      {activePage === "access"   && <ContactPage onNav={handleNav} />}
-      {activePage === "contact"  && <ContactPage onNav={handleNav} />}
+      {activePage === "access"   && <AccessPage onNav={handleNav} />}
+      {activePage === "contact"  && <InquiryPage />}
       <Footer />
       <ChatBot />
     </div>
